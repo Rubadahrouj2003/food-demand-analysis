@@ -1,0 +1,14 @@
+# data is never pushed to GitHub
+data/
+
+# python / jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# editors / OS
+.vscode/settings.json
+.DS_Store
