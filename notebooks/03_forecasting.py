@@ -103,6 +103,13 @@ print(f"\nRandom Forest bias on network total over 10 weeks: {pred['Random Fores
 res.to_csv(PROCESSED + "forecast_backtest.csv")
 
 # %%
+# Safety margin: how much above the forecast must we buy to cover 90% of (center, meal, week) cases?
+ratio = y_va / np.maximum(pred["Random Forest"], 1)
+BUFFER_P90 = np.quantile(ratio, .90) - 1
+print(f"Margin above forecast that covers 90% of rows: {BUFFER_P90:+.0%}")
+print(f"Coverage check: {(y_va <= pred['Random Forest'] * (1 + BUFFER_P90)).mean():.1%}")
+
+# %%
 imp = pd.Series(rf.feature_importances_, index=cols).sort_values(ascending=False).head(8)
 print("Top Random Forest features:\n", imp.round(3).to_string())
 wk = valid_set.assign(rf=pred["Random Forest"], naive=pred["Naive: last known week"]).groupby("week")[["num_orders", "rf", "naive"]].sum()
@@ -137,7 +144,9 @@ for c in cols:
 rf_full = RandomForestRegressor(n_estimators=120, min_samples_leaf=5, max_features=.5, n_jobs=-1,
                                 random_state=RANDOM_STATE).fit(full_train[cols], full_train["num_orders"])
 test_set["num_orders_forecast"] = rf_full.predict(test_set[cols]).round().astype(int)
-out = test_set[["id", "week", "center_id", "meal_id", "emailer_for_promotion", "homepage_featured", "num_orders_forecast"]]
+test_set["safe_qty_p90"] = (test_set["num_orders_forecast"] * (1 + BUFFER_P90)).round().astype(int)
+out = test_set[["id", "week", "center_id", "meal_id", "emailer_for_promotion", "homepage_featured",
+                "num_orders_forecast", "safe_qty_p90"]]
 out.to_csv(PROCESSED + "forecast_weeks_146_155.csv", index=False)
 print(f"Forecast rows: {len(out):,}")
 print(out.groupby("week")["num_orders_forecast"].sum().to_string())
