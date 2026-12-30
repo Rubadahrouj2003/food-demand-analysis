@@ -1,85 +1,80 @@
-# Food Demand Analysis: Sufra Express
+# Food Demand Analysis & Forecasting
 
-تحليل طلب شركة توصيل وجبات جاهزة (**Sufra Express**). الهدف إنها تحسن تخطيط الطلب، وتفهم ارتباط أدوات التسويق بتغيره، مع التنبيه أن البيانات لا تقيس الهدر أو النفاد ولا تثبت السببية.
-المشروع النهائي لدورة تحليل البيانات باستخدام أدوات الذكاء الاصطناعي.
+Weekly demand analysis and forecasting for a meal-delivery company with 77 fulfilment centers, built in Python.
 
-📄 **التقرير الكامل للعميل:** [`reports/report.md`](reports/report.md)
+**Course capstone project** by Ruba Abu Dahrouj. "Sufra Express" is the project's case-study client.
 
-## أهم النتائج
-| | النتيجة | المصدر |
-|---|---|---|
-| 1 | ارتبط الإيميل **+73%** والصفحة الرئيسية **+52%** بالطلبات بعد ضبط الأسبوع والخصم والوجبة والمركز؛ الارتباط لا يثبت السببية | `02_analysis` س4 |
-| 2 | 14.8% من الصفوف عليها عرض، وتحتوي على **31.2%** من الطلبات | KPIs |
-| 3 | **5 فئات** من 14 بتعمل 80% من الطلب، والمشروبات لحالها 34% | س2 |
-| 4 | **14 وجبة** طلبها عالي ومتذبذب، وهي أولوية لمراجعة احتياطي الطلب، لا دليلًا على هدر أو نفاد فعلي | س6 |
-| 5 | في اختبار رجعي لعشرة أسابيع، خفّض Random Forest متوسط الخطأ المطلق **41%** مقارنة بـ "نطلب زي الأسبوع الماضي" | `03_forecasting` |
+![Forecast vs actual orders](reports/figures/07_forecast_backtest.png)
 
-## التوصيات
-1. أدخلوا تقويم الحملات في توقع طلب الوجبات؛ لا تحوّلوا نسب الارتباط مباشرة إلى كميات مواد خام. **المؤشر:** WAPE خلال الحملات.
-2. اختبروا احتياطيًا على مستوى الوجبات الـ14 من المجموعة A، بعد إضافة بيانات الوصفات ومهلة التوريد. **المؤشر:** الهدر والنفاد بعد بدء تسجيلهما.
-3. قيّموا Random Forest مقابل خط الأساس على فترات مستقبلية. **المؤشر:** WAPE أقل من 0.30 والانحياز على فترات متجددة.
-4. اختبروا خصومات 10%+ قبل تعميمها؛ لا توجد بيانات هامش ربح أو تكلفة حملة. **المؤشر:** الزيادة الإضافية وهامش الربح عبر A/B.
+## Business question
 
-## هيكل المستودع
-```
-food-demand-analysis/
-├── AGENTS.md                        وصف المشروع والبيانات وقواعد العمل لـ Copilot
-├── .github/
-│   ├── skills/                      مهارتان مخصصتان + 5 مهارات عامة
-│   │   ├── promo-effect-test/
-│   │   ├── client-report-writer/
-│   │   ├── jupyter-notebook/
-│   │   ├── data-visualization/
-│   │   ├── pandas-best-practices/
-│   │   ├── supply-chain-optimizer/
-│   │   └── statsmodels/
-│   └── instructions/
-│       ├── python-data-standards.instructions.md   قاعدة: معايير الكود، وما في تعديل على data/raw، وطباعة الصفوف
-│       └── reporting-evidence.instructions.md      قاعدة: كل رقم إله مصدر، وما في "يسبب" بلا دليل، وقسم للحدود
-├── data/                            (مش مرفوع على GitHub، موجود بـ .gitignore)
-│   ├── raw/                         train.csv, test.csv, meal_info.csv, fulfilment_center_info.csv
-│   └── processed/                   مخرجات الدفاتر
-├── notebooks/
-│   ├── 01_data_preparation.ipynb    الربط، فحص الجودة، التنظيف
-│   ├── 02_analysis.ipynb            المؤشرات، الأسئلة 1–6، الرسوم
-│   └── 03_forecasting.ipynb         (اختياري) التنبؤ بآخر 10 أسابيع وبملف test
-├── reports/
-│   ├── report.md                    تقرير العميل
-│   └── figures/                     7 رسوم PNG
-└── docs/
-    ├── cleaning_decisions.md        جدول المشكلة، العدد، القرار، السبب
-    ├── skills_find.md               البحث عن مهارات جاهزة
-    ├── skills_and_rules_tests.md    اختبار المهارات والقواعد
-    ├── ai_usage.md                  الأدوات المستخدمة وكيف تحققنا منها
-    ├── github_issues.md             مهام مقترحة (ليست Issues منشورة)
-    └── github_repository.md         إعداد المستودع الخاص وما تم رفعه
-```
+Each center orders ingredients weekly, based on experience. What drives demand, and can a model forecast it better than repeating last week's orders?
 
-## طريقة التشغيل (Windows / PowerShell)
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-# حط ملفات البيانات الأصلية بـ data/raw/
-# شغّل الدفاتر بالترتيب من مجلد notebooks/: 01 → 02 → 03
-```
-اختر `.venv\Scripts\python.exe` كمفسّر في VS Code، وشغّل الدفاتر من مجلد `notebooks` حتى تعمل المسارات النسبية. كل دفتر له نسخة `.py` بصيغة `# %%`.
+## Key results
 
-## الرسوم
+| Finding | Result |
+|---|---|
+| Forecast error (MAE) vs. repeating the last known week | **41% lower** in a 10-week backtest |
+| Demand concentration | **5 of 14 categories** make up 80% of orders |
+| Email promotion weeks | Associated with about **73% more orders**, after controlling for week, discount, meal, and center |
+| Homepage feature weeks | Associated with about **52% more orders**, with the same controls |
+| High-volume, high-variability meals | **14 meals** to review first when planning buffers |
+
+## Data
+
+- 456,548 rows: one meal, in one center, in one week
+- 145 weeks, 77 centers, 51 meals, 119.6 million orders
+- Three files joined and checked, with row counts and order totals verified after the join
+
+The raw data is not included in this repository.
+
+## Approach
+
+1. **Data preparation:** join the files, run quality checks, and [document every cleaning decision](docs/cleaning_decisions.md)
+2. **Analysis:** trends, demand concentration, center performance, promotions, discounts, and variability
+3. **Forecasting:** compare two simple baselines, Linear Regression, and Random Forest on weeks 136 to 145, using only information available up to week 135
+
+| Model | MAE | WAPE | Error vs. baseline |
+|---|---|---|---|
+| Baseline: last known week | 110.31 | 0.49 | |
+| Average of last 10 weeks | 96.99 | 0.43 | -12% |
+| Linear Regression | 109.55 | 0.48 | -1% |
+| **Random Forest** | **64.68** | **0.28** | **-41%** |
+
+## Charts
+
 | | |
 |---|---|
-| ![](reports/figures/01_weekly_orders.png) | ![](reports/figures/02_orders_by_category.png) |
-| ![](reports/figures/04_promo_lift_boxplot.png) | ![](reports/figures/06_meal_volatility_matrix.png) |
+| ![Weekly orders](reports/figures/01_weekly_orders.png) | ![Orders by category](reports/figures/02_orders_by_category.png) |
+| ![Promotion lift](reports/figures/04_promo_lift_boxplot.png) | ![Meal volatility](reports/figures/06_meal_volatility_matrix.png) |
 
-## الحدود
-ما في تواريخ حقيقية، والمدن مشفرة. البيانات رصدية فالارتباط ما بيثبت السبب، والطلبات المسجلة قد تقل عن الطلب الحقيقي عند نفاد الوجبة. ما في بيانات تكلفة أو مخزون أو هدر أو نفاد أو مهلة توريد أو مكونات الوصفات؛ لذلك لا يمكن تحويل توقع طلب الوجبات مباشرة إلى شراء مواد خام أو حساب مخزون أمان تشغيلي.
+## Project structure
 
-## لمستي الخاصة
-- **ضبط أثر الخصم:** نموذج بتأثيرات ثابتة للأسبوع ولزوج (المركز، الوجبة)، مع فترات ثقة من bootstrap. هاد بيفصل أثر الإيميل عن أثر الخصم اللي بيجي معه (+157% خام، و+73% بعد الضبط).
-- **مصفوفة الحجم × التذبذب** لتقسيم الوجبات لأربع سياسات مخزون.
-- **اختبار رجعي زمني:** التنبؤات لأسابيع 136–145 تستخدم معلومات حتى الأسبوع 135؛ مجموع تنبؤات هذه الأسابيع كان أعلى من الفعلي بـ0.4%، ولا يعني ذلك ضمان دقة مماثلة مستقبلًا.
+```
+notebooks/01_data_preparation.ipynb   Joins, quality checks, cleaning
+notebooks/02_analysis.ipynb           KPIs, business questions, charts
+notebooks/03_forecasting.ipynb        Models and backtest
+reports/report.md                     Full client report (Arabic)
+reports/figures/                      Charts
+docs/                                 Cleaning decisions and AI usage notes
+```
 
-## استخدام الذكاء الاصطناعي
-Claude وGitHub Copilot (مع `AGENTS.md` و7 مهارات وقاعدتين). تشغيل الدفاتر تحقق آليًا؛ اختبار استدعاء مهارات Copilot نفسه يحتاج تحققًا يدويًا داخل VS Code. التفاصيل بـ [`docs/ai_usage.md`](docs/ai_usage.md).
+## Run it
 
-## مستودع GitHub
-المستودع الخاص وسياسة الملفات المرفوعة موثّقان في [`docs/github_repository.md`](docs/github_repository.md).
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Place `train.csv`, `test.csv`, `meal_info.csv`, and `fulfilment_center_info.csv` in `data/raw/`, then run the notebooks in order from the `notebooks/` folder.
+
+## Limitations
+
+- The data is observational, so the promotion results show association, not proof of cause.
+- There is no data on cost, stock, waste, or stockouts, so the forecast covers meal demand, not ingredient purchasing.
+- Backtest accuracy does not guarantee the same accuracy in future weeks.
+
+## Tools
+
+Python, pandas, NumPy, SciPy, scikit-learn, Matplotlib, Jupyter. AI assistants (Claude and GitHub Copilot) supported the work; see [how they were used and checked](docs/ai_usage.md).
